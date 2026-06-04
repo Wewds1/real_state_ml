@@ -1,7 +1,7 @@
 """FastAPI application for real estate price prediction."""
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 import numpy as np
 import pickle
 from pathlib import Path
@@ -51,6 +51,8 @@ class PredictionInput(BaseModel):
     year_built: int
     year_renovated: int
     hoa_fee_monthly: float
+    latitude: float
+    longitude: float
     dist_to_cbd_miles: float
     transit_score: float
     school_rating_mean: float
@@ -71,8 +73,8 @@ class PredictionInput(BaseModel):
     house_age: int = 0
     house_age_squared: int = 0
 
-    class Config:
-        schema_extra = {
+    model_config = ConfigDict(
+        json_schema_extra={
             "example": {
                 "year_sold": 2024,
                 "month_sold": 5,
@@ -90,12 +92,15 @@ class PredictionInput(BaseModel):
                 "year_built": 2000,
                 "year_renovated": 2010,
                 "hoa_fee_monthly": 200,
+                "latitude": 47.5,
+                "longitude": -122.3,
                 "dist_to_cbd_miles": 5,
                 "transit_score": 70,
                 "school_rating_mean": 8.5,
                 "crime_rate_index": 20
             }
         }
+    )
 
 
 class PredictionOutput(BaseModel):
@@ -139,22 +144,17 @@ def predict(input_data: PredictionInput):
     try:
         # Convert input to feature array (must match training order)
         feature_names = [
-            'year_sold', 'month_sold', 'day_sold', 'day_of_week_sold', 'is_weekend_sold',
             'bedrooms', 'bathrooms', 'sqft_living', 'sqft_lot', 'floors', 'waterfront',
             'grade', 'sqft_basement', 'year_built', 'year_renovated', 'hoa_fee_monthly',
-            'dist_to_cbd_miles', 'transit_score', 'school_rating_mean', 'crime_rate_index',
-            'has_basement', 'is_renovated', 'has_hoa', 'month_sin', 'month_cos',
-            'dayofweek_sin', 'dayofweek_cos', 'log_sqft_lot', 'log_dist_to_cbd',
+            'latitude', 'longitude', 'dist_to_cbd_miles', 'transit_score', 'school_rating_mean',
+            'crime_rate_index', 'has_basement', 'is_renovated', 'has_hoa', 'year_sold',
+            'month_sold', 'day_sold', 'day_of_week_sold', 'is_weekend_sold', 'month_sin',
+            'month_cos', 'dayofweek_sin', 'dayofweek_cos', 'log_sqft_lot', 'log_dist_to_cbd',
             'price_per_sqft', 'bed_to_bath_ratio', 'living_quality_index',
             'accessibility_crime_index', 'house_age', 'house_age_squared'
         ]
         
         features = np.array([[
-            input_data.year_sold,
-            input_data.month_sold,
-            input_data.day_sold,
-            input_data.day_of_week_sold,
-            input_data.is_weekend_sold,
             input_data.bedrooms,
             input_data.bathrooms,
             input_data.sqft_living,
@@ -166,6 +166,8 @@ def predict(input_data: PredictionInput):
             input_data.year_built,
             input_data.year_renovated,
             input_data.hoa_fee_monthly,
+            input_data.latitude,
+            input_data.longitude,
             input_data.dist_to_cbd_miles,
             input_data.transit_score,
             input_data.school_rating_mean,
@@ -173,6 +175,11 @@ def predict(input_data: PredictionInput):
             input_data.has_basement,
             input_data.is_renovated,
             input_data.has_hoa,
+            input_data.year_sold,
+            input_data.month_sold,
+            input_data.day_sold,
+            input_data.day_of_week_sold,
+            input_data.is_weekend_sold,
             input_data.month_sin,
             input_data.month_cos,
             input_data.dayofweek_sin,
