@@ -1,0 +1,7 @@
+scratch.md
+__pycache__/
+*.pkl
+venv/
+*.pyc
+.DS_Store
+.env
