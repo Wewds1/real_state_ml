@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Estate Price Predictor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Real Estate Price Predictor</h1>
+            <p class="subtitle">Estimate house prices using machine learning</p>
+        </header>
+
+        <main>
+            <section class="form-section">
+                <h2>Property Details</h2>
+                
+                <form id="predictionForm">
+                    <!-- Row 1: Basic Info -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="year_sold">Year Sold</label>
+                            <input type="number" id="year_sold" name="year_sold" value="2024" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="month_sold">Month Sold</label>
+                            <input type="number" id="month_sold" name="month_sold" min="1" max="12" value="5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="day_sold">Day Sold</label>
+                            <input type="number" id="day_sold" name="day_sold" min="1" max="31" value="15" required>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Structure -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bedrooms">Bedrooms</label>
+                            <input type="number" id="bedrooms" name="bedrooms" min="0" step="1" value="3" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bathrooms">Bathrooms</label>
+                            <input type="number" id="bathrooms" name="bathrooms" min="0" step="0.5" value="2" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="floors">Floors</label>
+                            <input type="number" id="floors" name="floors" min="1" step="1" value="2" required>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Size -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sqft_living">Living Area (sqft)</label>
+                            <input type="number" id="sqft_living" name="sqft_living" min="0" step="100" value="2000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="sqft_lot">Lot Size (sqft)</label>
+                            <input type="number" id="sqft_lot" name="sqft_lot" min="0" step="100" value="5000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="sqft_basement">Basement (sqft)</label>
+                            <input type="number" id="sqft_basement" name="sqft_basement" min="0" step="100" value="500" required>
+                        </div>
+                    </div>
+
+                    <!-- Row 4: Quality & Location -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="grade">Grade</label>
+                            <input type="number" id="grade" name="grade" min="1" max="12" step="1" value="8" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="year_built">Year Built</label>
+                            <input type="number" id="year_built" name="year_built" min="1800" value="2000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="year_renovated">Year Renovated</label>
+                            <input type="number" id="year_renovated" name="year_renovated" min="0" value="2010" required>
+                        </div>
+                    </div>
+
+                    <!-- Row 5: Location & Amenities -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dist_to_cbd_miles">Distance to CBD (miles)</label>
+                            <input type="number" id="dist_to_cbd_miles" name="dist_to_cbd_miles" min="0" step="0.1" value="5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="transit_score">Transit Score</label>
+                            <input type="number" id="transit_score" name="transit_score" min="0" max="100" step="1" value="70" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="school_rating_mean">School Rating</label>
+                            <input type="number" id="school_rating_mean" name="school_rating_mean" min="0" max="10" step="0.1" value="8.5" required>
+                        </div>
+                    </div>
+
+                    <!-- Row 6: Neighborhood & Flags -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="crime_rate_index">Crime Rate Index</label>
+                            <input type="number" id="crime_rate_index" name="crime_rate_index" min="0" step="1" value="20" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="hoa_fee_monthly">HOA Fee ($)</label>
+                            <input type="number" id="hoa_fee_monthly" name="hoa_fee_monthly" min="0" step="10" value="200" required>
+                        </div>
+                        <div class="form-group checkbox">
+                            <label>
+                                <input type="checkbox" id="waterfront" name="waterfront">
+                                Waterfront Property
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-predict">Predict Price</button>
+                </form>
+            </section>
+
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <h2>Prediction Result</h2>
+                <div class="result-card">
+                    <div class="result-item">
+                        <span class="result-label">Predicted Price:</span>
+                        <span class="result-value" id="predictedPrice">$0</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Confidence Range:</span>
+                        <span class="result-value" id="confidenceRange">$0 - $0</span>
+                    </div>
+                    <div class="result-note">
+                        * Prediction based on trained machine learning model
+                    </div>
+                </div>
+                <button type="button" class="btn-new" onclick="document.getElementById('resultsSection').style.display='none';">Make Another Prediction</button>
+            </section>
+
+            <div id="errorSection" class="error-section" style="display: none;">
+                <p id="errorMessage"></p>
+            </div>
+
+            <div id="loadingSection" class="loading-section" style="display: none;">
+                <p>Making prediction...</p>
+            </div>
+        </main>
+
+        <footer>
+            <p>Real Estate ML Prediction System | Powered by FastAPI & Machine Learning</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
